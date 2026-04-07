@@ -282,15 +282,29 @@ function renderWord(word) {
     return null;
   }
 
-  const pivot = Math.min(Math.max(Math.floor(word.length * 0.35), 0), word.length - 1);
+  const displayWord = splitLongWord(word);
+  const pivotSource = displayWord.replace("\n", "");
+  const pivot = Math.min(Math.max(Math.floor(pivotSource.length * 0.35), 0), pivotSource.length - 1);
+  let sourceIndex = 0;
+  const chars = [];
 
-  return (
-    <>
-      <span>{word.slice(0, pivot)}</span>
-      <span className="pivot-letter">{word[pivot]}</span>
-      <span>{word.slice(pivot + 1)}</span>
-    </>
-  );
+  for (let index = 0; index < displayWord.length; index += 1) {
+    const character = displayWord[index];
+    if (character === "\n") {
+      chars.push(<br key={`break-${word}-${index}`} />);
+      continue;
+    }
+
+    const className = sourceIndex === pivot ? "pivot-letter" : undefined;
+    chars.push(
+      <span key={`${word}-${index}`} className={className}>
+        {character}
+      </span>,
+    );
+    sourceIndex += 1;
+  }
+
+  return chars;
 }
 
 async function parsePdf(file) {
@@ -420,6 +434,16 @@ function wordsPerMinuteToDelay(wpm) {
 
 function clamp(value, min, max) {
   return Math.min(Math.max(value, min), max);
+}
+
+function splitLongWord(word) {
+  const cleanLength = word.length;
+  if (cleanLength <= 10) {
+    return word;
+  }
+
+  const splitIndex = Math.max(5, Math.ceil(cleanLength * 0.6));
+  return `${word.slice(0, splitIndex)}\n${word.slice(splitIndex)}`;
 }
 
 export default App;
